@@ -442,6 +442,8 @@ pub enum Data {
     FileTransferLog((String, String)),
     #[cfg(windows)]
     ControlledSessionCount(usize),
+    #[cfg(windows)]
+    DisconnectAll,
     CmErr(String),
     // CM-side file reading responses (Windows only)
     // These are sent from CM back to Connection when CM handles file reading
@@ -1264,6 +1266,12 @@ async fn handle(data: Data, stream: &mut Connection) {
                     .send(&Data::SwitchSidesUuid(uuid, id, action, Some(allowed)))
                     .await
             );
+        }
+        #[cfg(windows)]
+        Data::DisconnectAll => {
+            for conn in crate::server::AUTHED_CONNS.lock().unwrap().iter() {
+                conn.sender.send(Data::DisconnectAll).ok();
+            }
         }
         #[cfg(windows)]
         Data::ControlledSessionCount(_) => {

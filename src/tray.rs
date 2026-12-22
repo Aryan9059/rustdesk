@@ -75,6 +75,10 @@ fn make_tray() -> hbb_common::ResultType<()> {
         None
     };
     let open_i = MenuItem::new(translate("Open".to_owned()), true, None);
+    #[cfg(windows)]
+    let disconnect_i = MenuItem::new(translate("Disconnect".to_owned()), true, None);
+    #[cfg(windows)]
+    tray_menu.append(&disconnect_i).ok();
     if let Some(quit_i) = &quit_i {
         tray_menu.append_items(&[&open_i, quit_i]).ok();
     } else {
@@ -192,6 +196,11 @@ fn make_tray() -> hbb_common::ResultType<()> {
         }
 
         if let Ok(event) = menu_channel.try_recv() {
+            #[cfg(windows)]
+            if event.id == disconnect_i.id() {
+                std::thread::spawn(disconnect_all);
+                return;
+            }
             if let Some(quit_i) = &quit_i {
                 if event.id == quit_i.id() {
                     /* failed in windows, seems no permission to check system process
@@ -264,6 +273,19 @@ fn make_tray() -> hbb_common::ResultType<()> {
             }
         }
     });
+}
+
+#[cfg(windows)]
+#[tokio::main(flavor = "current_thread")]
+async fn disconnect_all() {
+    match crate::ipc::connect(1000, "").await {
+        Ok(mut c) => {
+            if let Err(err) = c.send(&Data::DisconnectAll).await {
+                log::error!("Failed to send disconnect request: {}", err);
+            }
+        }
+        Err(err) => log::error!("Failed to connect ipc for disconnect: {}", err),
+    }
 }
 
 #[cfg(windows)]

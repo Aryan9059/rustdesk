@@ -4,10 +4,10 @@ stdout.println("is_xfce: ", is_xfce);
 
 // See default height in common.tis `msgbox()`.
 const msgbox_default_height = 180;
-const incoming_only_width = 180;
+const incoming_only_width = 280;
 
 const outgoing_only = handler.is_outgoing_only();
-const incoming_only = handler.is_incoming_only();
+const incoming_only = true;
 const disable_installation = handler.is_disable_installation();
 const disable_account = handler.is_disable_account();
 const disable_settings = handler.is_disable_settings();
@@ -23,7 +23,7 @@ const disable_change_id = handler.get_builtin_option("disable-change-id") == "Y"
 // html min-width, min-height not working on mac, below works for all
 // Sciter applies Windows DPI scaling to these minimum dimensions.
 if (incoming_only) {
-  view.windowMinSize = (incoming_only_width, (handler.is_installed() || disable_installation) ? 300 : 390);
+  view.windowMinSize = (incoming_only_width, (handler.is_installed() || disable_installation) ? 200 : 390);
 } else {
   view.windowMinSize = (560, 300);
 }
@@ -489,7 +489,7 @@ function open_proxy_dialog() {
 
 function updateTheme() {
     var root_element = self;
-    if (handler.get_option("allow-darktheme") == "Y") {
+    if (handler.get_option("allow-darktheme") != "N") {
         // enable dark theme
         root_element.attributes.toggleClass("darktheme", true);
     } else {
@@ -718,16 +718,10 @@ class App: Reactor.Component
             <div .app>
                     <div .left-pane style={incoming_only ? "width:*" : ""}>
                     <div>
-                        {is_custom_client && handler.get_builtin_option("hide-powered-by-me") != "Y" ? <div .link #powered-by style="opacity:0.5;font-size:0.8em;text-decoration:underline">{translate('powered_by_me')}</div> : ""}
-                        <div .title style="flow:horizontal; position:relative; height:1.6em; line-height:1.6em">
-                            <span>{translate('Your Desktop')}</span>
-                            {outgoing_only ? <span .link #open-settings style="position:absolute; right:0; bottom:0; transform:scale(0.6); transform-origin:right bottom; opacity:0.85">{svg_menu}</span> : ""}
-                        </div>
-                        <div .lighter-text>{outgoing_only ? translate('outgoing_only_desk_tip') : translate('desk_tip')}</div>
-                        {outgoing_only ? <div style="position:absolute; left:-10000px; top:-10000px; width:0; height:0; overflow:hidden"><MyIdMenu /></div> : ""}
+                        <div style="position:absolute; left:-10000px; top:-10000px; width:0; height:0; overflow:hidden"><MyIdMenu /></div>
                         {!outgoing_only && <div .your-desktop>
-                            <MyIdMenu />
                             {key_confirmed ? <input type="text" readonly value={formatId(get_id())}/> : translate("Generating ...")}
+                            <div .caption>ID</div>
                         </div>}
                         {!outgoing_only && <PasswordArea />}
                     </div>
@@ -1068,12 +1062,12 @@ class PasswordArea: Reactor.Component {
         self.timer(1ms, function() { me.toggleMenuState() });
         return 
         <div .your-desktop>
-            <div>{translate('One-time Password')}</div>
             <div .password style="flow:horizontal">
                 {this.renderPop()}
                 <PasswordEyeArea />
                 {!disable_settings && svg_edit}
             </div>
+            <div .caption>{translate('One-time Password')}</div>
         </div>;
     }
 
@@ -1386,17 +1380,11 @@ function self.closing() {
 }
 
 function self.ready() {
-    var r = handler.get_size();
-    if (isReasonableSize(r) && r[2] > 0) {
-        var (sx, sy, sw, sh) = view.screenBox(#workarea, #rectw);
-        if (r[2] >= sw && r[3] >= sh) {
-            self.timer(1ms, function() { view.windowState = View.WINDOW_MAXIMIZED; });
-        } else {
-            view.move(r[0], r[1], incoming_only ? scaleIt(incoming_only_width) : r[2], r[3]);
-        }
-    } else {
-        centerize(scaleIt(incoming_only ? incoming_only_width : 800), scaleIt(incoming_only ? 390 : 600));
-    }
+    var (sx, sy, sw, sh) = view.screenBox(#workarea, #rectw);
+    var w = scaleIt(incoming_only_width);
+    var h = scaleIt(230);
+    var m = scaleIt(20);
+    view.move(sx + sw - w - m, sy + sh - h - m, w, h);
     if (!handler.get_remote_id()) {
         view.focus = $(#remote_id);
     }

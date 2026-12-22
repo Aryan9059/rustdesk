@@ -439,3 +439,39 @@ textarea.grey-text {
         font-size: 1em;
     }
 }
+/* Windows 11 look */
+.left-pane {
+    border-right: none;
+}
+
+.left-pane > div:nth-child(1) {
+    padding: 16px;
+    padding-bottom: 44px;
+    border-spacing: 10px;
+}
+
+.your-desktop {
+    border: color(border) solid 1px;
+    border-radius: 8px;
+    background: color(gray-bg);
+    padding: 8px 12px;
+    border-spacing: 2px;
+}
+
+.your-desktop input[type=text] {
+    background: none;
+    font-size: 1.4em;
+    height: 1.6em;
+}
+
+.your-desktop > div.caption {
+    font-size: 10px;
+    color: color(lighter-text);
+}
+
+div.connect-status {
+    border-top: none;
+    font-size: 11px;
+    color: color(lighter-text);
+    padding: 10px 16px;
+}

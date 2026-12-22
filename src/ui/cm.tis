@@ -46,55 +46,24 @@ class Body: Reactor.Component
         var show_accept_btn = handler.get_option('approve-mode') != 'password';
        // below size:* is a workaround for Linux, it already set in css, but not work, shit sciter
         return <div .content style="size:*">
-            <div .left-panel>
-                <div .icon-and-id>
-                    {c.avatar ?
-                    <img .icon src={c.avatar} /> :
-                    <div .icon style={"background: " + string2RGB(c.name, 1)}>
-                    {c.name[0].toUpperCase()}
-                    </div>}
-                    <div>
-                        <div .id style="font-weight: bold; font-size: 1.2em;">{c.name}</div>
-                        <div .id>({c.peer_id})</div>
-                        <div style="margin-top: 1.2em">{auth
-                            ? <span>{disconnected ? translate('Disconnected') : translate('Connected')}{" "}<span #time>{getElapsed(c.time, c.now)}</span></span> 
-                            : <span>{translate('Request access to your device')}{"..."}</span>}
-                        </div>
-                    </div>
+            <div .left-panel .compact>
+                {c.avatar ?
+                <img .icon src={c.avatar} /> :
+                <div .icon style={"background: " + string2RGB(c.name, 1)}>
+                {c.name[0].toUpperCase()}
+                </div>}
+                <div .info>
+                    <div .name>{c.name}</div>
+                    {auth ? <div .status>{disconnected ? translate('Disconnected') : translate('Connected')}{" "}<span #time>{getElapsed(c.time, c.now)}</span></div> : ""}
                 </div>
-                <div />
-                {c.is_file_transfer || c.is_terminal || c.port_forward || disconnected ? "" : <div>{translate('Permissions')}</div>}
-                {c.is_file_transfer || c.is_terminal || c.port_forward || disconnected ? "" : <div> <div class={permissions_locked ? "permissions locked" : "permissions"} style={permissions_locked ? "opacity:0.6;" : ""}>
-                    <div class={!c.keyboard ? "disabled" : ""} title={translate('Enable keyboard/mouse')}><icon .keyboard /></div>
-                    <div class={!c.clipboard ? "disabled" : ""} title={translate('Enable clipboard')}><icon .clipboard /></div>
-                    <div class={!c.audio ? "disabled" : ""} title={translate('Enable audio')}><icon .audio /></div>
-                    <div class={!c.file ? "disabled" : ""} title={translate('Enable file copy and paste')}><icon .file /></div>
-                    <div class={!c.restart ? "disabled" : ""} title={translate('Enable remote restart')}><icon .restart /></div>
-                </div> <div class={permissions_locked ? "permissions locked" : "permissions"} style={permissions_locked ? "margin-top:8px;opacity:0.6;" : "margin-top:8px;"} >
-                    <div class={!c.recording ? "disabled" : ""} title={translate('Enable recording session')}><icon .recording /></div>
-                    <div class={!c.block_input ? "disabled" : ""} title={translate('Enable blocking user input')} style={is_win ? "" : "display:none;"}><icon .block_input /></div>
-                    <div class={!c.privacy_mode ? "disabled" : ""} title={translate('Enable privacy mode')} style={is_privacy_mode_supported ? "" : "display:none;"}><icon .privacy_mode /></div>
-                </div></div>
-                }
-                {c.is_file_transfer ? <div>{translate('Transfer file')}</div> : ""}
-                {c.is_view_camera ? <div>{translate('View camera')}</div> : ""}
-                {c.is_terminal ? <div>{translate('Terminal')}</div> : ""}
-                {c.port_forward ? <div>Port Forwarding: {c.port_forward}</div> : ""}
-                <div style="size:*"/>
                 <div .outer_buttons>
                     {!auth && !disconnected && show_elevation_btn && show_accept_btn && !hide_elevate_button_in_accept_window ? <button #elevate_accept .control .elevate .button><span><span><span>{svg_elevate}</span><span>{translate('Accept')}</span></span></span></button> : "" }
                     {auth && !disconnected && show_elevation_btn ? <button #elevate .control .elevate .button><span><span><span>{svg_elevate}</span><span>{translate('Elevate')}</span></span></span></button> : "" }
-                    <div .inner_buttons style={auth ? "display:none;":""}>
-                        {!auth && show_accept_btn ? <button #accept .control .button>{translate('Accept')}</button> : "" }
-                        {!auth ? <button #dismiss .control .outline>{translate('Dismiss')}</button> : "" }
-                    </div>
+                    {!auth && show_accept_btn ? <button #accept .control .button>{translate('Accept')}</button> : "" }
+                    {!auth ? <button #dismiss .control .outline>Decline</button> : "" }
                     {auth && !disconnected ? <button #disconnect .control .button>{translate('Disconnect')}</button> : "" }
                     {auth && disconnected ? <button #close .control .button>{translate('Close')}</button> : "" }
                 </div>
-                {c.is_file_transfer || c.is_terminal || c.port_forward ? "" : <div .chaticon>{svg_chat}</div>}
-            </div>
-            <div .right-panel style={right_style}>
-                {c.is_file_transfer || c.is_terminal || c.port_forward ? "" : <ChatBox msgs={c.msgs} callback={callback} />}
             </div>
         </div>;
     }
@@ -195,9 +164,6 @@ class Body: Reactor.Component
             connection.authorized = true;
             body.update();
             handler.authorize(cid);
-            self.timer(30ms, function() {
-                setWindowState(View.WINDOW_MINIMIZED);
-            });
         });
     }
 
@@ -209,9 +175,6 @@ class Body: Reactor.Component
             body.update();
             handler.elevate_portable(cid);
             handler.authorize(cid);
-            self.timer(30ms, function() {
-                setWindowState(View.WINDOW_MINIMIZED);
-            });
         });
     }
 
@@ -221,9 +184,6 @@ class Body: Reactor.Component
             show_elevation = false;
             body.update();
             handler.elevate_portable(cid);
-            self.timer(30ms, function() {
-                setWindowState(View.WINDOW_MINIMIZED);
-            });
         });
     }
 
@@ -287,7 +247,7 @@ class Header: Reactor.Component
                 };
             });
         }
-        var tabs = connections.map(function(c, i) { return me.renderTab(c, i) });
+        var tabs = connections.length < 2 ? [] : connections.map(function(c, i) { return me.renderTab(c, i) });
         return <div .tabs-wrapper><div .tabs>
             {tabs}
             </div>
@@ -429,11 +389,6 @@ handler.addConnection = function(id, is_file_transfer, is_view_camera, is_termin
     bring_to_top();
     update();
     self.timer(1ms, adjustHeader);
-    if (authorized) {
-        self.timer(3s, function() {
-            setWindowState(View.WINDOW_MINIMIZED);
-        });
-    }
 }
 
 handler.removeConnection = function(id, close) {
@@ -485,10 +440,12 @@ view << event statechange {
 
 function self.ready() {
     adjustBorder();
+    self.attributes.toggleClass("darktheme", true);
     var (sw, sh) = view.screenBox(#workarea, #dimension);
-    var w = scaleIt(300);
-    var h = scaleIt(400);
-    view.move(sw - w, 0, w, h);
+    var w = scaleIt(420);
+    var h = scaleIt(112);
+    var m = scaleIt(20);
+    view.move(sw - w - m, sh - h - m, w, h);
 }
 
 function getElapsed(time, now) {

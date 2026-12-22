@@ -1247,6 +1247,12 @@ impl Connection<'_> {
                             break;
                         }
                         #[cfg(windows)]
+                        ipc::Data::DisconnectAll => {
+                            conn.send_close_reason_no_retry("").await;
+                            conn.on_close("tray disconnect", true).await;
+                            break;
+                        }
+                        #[cfg(windows)]
                         ipc::Data::PrivacyModeState((_, privacy_mode::PrivacyModeState::OffUnknown, impl_key)) => {
                             if privacy_mode::get_cur_impl_key().as_deref() == Some(impl_key.as_str()) {
                                 conn.privacy_preparation = None;

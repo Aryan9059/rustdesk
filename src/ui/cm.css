@@ -38,7 +38,7 @@ div.chaticon:active {
 }
 
 div.right-panel {
-    background: white;
+    background: color(bg);
     border-left: color(border) 1px solid;
     size: *;
 }
@@ -287,4 +287,57 @@ div.tab-arrows span:hover {
 div.tab-arrows span:active {
     opacity: 1;
     background-color: #ddd;
+}
+
+/* Windows 11 look, compact incoming request */
+div.left-panel.compact {
+    flow: horizontal;
+    padding: 12px 16px;
+    border-spacing: 14px;
+    background: color(bg);
+}
+
+.compact div.icon {
+    size: 40px;
+    font-size: 22px;
+    line-height: 40px;
+    border-radius: 20px;
+}
+
+.compact img.icon {
+    size: 40px;
+    border-radius: 20px;
+}
+
+.compact div.info {
+    size: *;
+    margin: * 0;
+}
+
+.compact div.name {
+    @ELLIPSIS;
+    font-size: 1.15em;
+    font-weight: bold;
+}
+
+.compact div.status {
+    font-size: 11px;
+    color: color(lighter-text);
+}
+
+.compact div.outer_buttons {
+    flow: horizontal;
+    border-spacing: 8px;
+    margin: * 0;
+}
+
+.compact button.control {
+    width: auto;
+    min-width: 76px;
+    height: 32px;
+    border-radius: 4px;
+}
+
+.compact button.outline {
+    background: color(gray-bg);
 }
