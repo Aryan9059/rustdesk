@@ -1,0 +1,47 @@
+html {
+    background-color: transparent;
+}
+
+body {
+    overflow: hidden;
+    background: color(bg);
+    padding: 20px;
+    border-spacing: 12px;
+}
+
+@media platform != "OSX" {
+    body {
+        border-top: color(border) solid 1px;
+    }
+}
+
+.your-desktop {
+    border: color(border) solid 1px;
+    border-radius: 8px;
+    background: color(gray-bg);
+    padding: 8px 12px;
+    border-spacing: 2px;
+}
+
+.your-desktop input[type=text] {
+    background: none;
+    padding: 0;
+    border: none;
+    font-size: 1.4em;
+    height: 1.6em;
+    width: *;
+}
+
+.your-desktop > div.caption {
+    font-size: 10px;
+    color: color(lighter-text);
+}
+
+.buttons {
+    flow: horizontal;
+    border-spacing: 8px;
+}
+
+.buttons > button {
+    width: *;
+}

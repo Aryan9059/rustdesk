@@ -78,7 +78,11 @@ fn make_tray() -> hbb_common::ResultType<()> {
     #[cfg(windows)]
     let disconnect_i = MenuItem::new(translate("Disconnect".to_owned()), true, None);
     #[cfg(windows)]
-    tray_menu.append(&disconnect_i).ok();
+    let connect_i = MenuItem::new(translate("Connect".to_owned()), true, None);
+    #[cfg(windows)]
+    tray_menu.append(&connect_i).ok();
+    #[cfg(windows)]
+    let mut showing_disconnect = false;
     if let Some(quit_i) = &quit_i {
         tray_menu.append_items(&[&open_i, quit_i]).ok();
     } else {
@@ -201,6 +205,11 @@ fn make_tray() -> hbb_common::ResultType<()> {
                 std::thread::spawn(disconnect_all);
                 return;
             }
+            #[cfg(windows)]
+            if event.id == connect_i.id() {
+                allow_err!(crate::run_me(vec!["--connect-ui"]));
+                return;
+            }
             if let Some(quit_i) = &quit_i {
                 if event.id == quit_i.id() {
                     /* failed in windows, seems no permission to check system process
@@ -263,6 +272,16 @@ fn make_tray() -> hbb_common::ResultType<()> {
         if let Ok(data) = ipc_receiver.try_recv() {
             match data {
                 Data::ControlledSessionCount(count) => {
+                    if (count > 0) != showing_disconnect {
+                        showing_disconnect = count > 0;
+                        let (old, new) = if showing_disconnect {
+                            (&connect_i, &disconnect_i)
+                        } else {
+                            (&disconnect_i, &connect_i)
+                        };
+                        tray_menu.remove(old).ok();
+                        tray_menu.insert(new, 0).ok();
+                    }
                     _tray_icon
                         .lock()
                         .unwrap()

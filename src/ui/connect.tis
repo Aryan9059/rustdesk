@@ -1,0 +1,88 @@
+const connect_width = 280;
+const connect_height = 190;
+
+var reg = /^\d+$/;
+function formatId(id) {
+    id = id.replace(/\s/g, "");
+    if (reg.test(id) && id.length > 3) {
+        var n = id.length;
+        var a = n % 3 || 3;
+        var new_id = id.substr(0, a);
+        for (var i = a; i < n; i += 3) {
+            new_id += " " + id.substr(i, 3);
+        }
+        return new_id;
+    }
+    return id;
+}
+
+var my_id = handler.get_id();
+
+class ConnectApp: Reactor.Component {
+    function render() {
+        return <div>
+            <div .your-desktop>
+                <input|text #remote_id novalue={translate("Enter Remote ID")} value={formatId(handler.get_remote_id())} />
+                <div .caption>{translate("Remote ID")}</div>
+            </div>
+            <div .buttons>
+                <button .button .outline #file-transfer>{translate("Transfer file")}</button>
+                <button .button #connect>{translate("Connect")}</button>
+            </div>
+        </div>;
+    }
+
+    event click $(button#connect) {
+        this.newRemote("connect");
+    }
+
+    event click $(button#file-transfer) {
+        this.newRemote("file-transfer");
+    }
+
+    event keydown $(#remote_id) (evt) {
+        if (evt.keyCode == Event.VK_ENTER) this.newRemote("connect");
+        if (evt.keyCode == Event.VK_ESCAPE) view.close();
+    }
+
+    event change $(#remote_id) {
+        var el = this.$(#remote_id);
+        var fid = formatId(el.value);
+        if (fid != el.value) el.value = fid;
+    }
+
+    function newRemote(type) {
+        var id = this.$(#remote_id).value.replace(/\s/g, "");
+        if (!id) return;
+        var old_id = id;
+        id = handler.handle_relay_id(id);
+        var force_relay = old_id != id;
+        if (id == my_id) {
+            this.$(#remote_id).value = "";
+            return;
+        }
+        handler.set_remote_id(id);
+        handler.new_remote(id, type, force_relay);
+        view.close();
+    }
+}
+
+function updateTheme() {
+    self.attributes.toggleClass("darktheme", handler.get_option("allow-darktheme") != "N");
+}
+
+$(body).content(<ConnectApp />);
+
+function self.ready() {
+    var (sx, sy, sw, sh) = view.screenBox(#workarea, #rectw);
+    var w = scaleIt(connect_width);
+    var h = scaleIt(connect_height);
+    var m = scaleIt(20);
+    view.move(sx + sw - w - m, sy + sh - h - m, w, h);
+    updateTheme();
+    view.focus = $(#remote_id);
+}
+
+function self.closing() {
+    return true;
+}

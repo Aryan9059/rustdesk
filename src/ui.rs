@@ -122,6 +122,10 @@ pub fn start(args: &mut [String]) {
         frame.event_handler(UI {});
         frame.sciter_handler(UIHostHandler {});
         page = "install.html";
+    } else if args[0] == "--connect-ui" {
+        frame.event_handler(UI {});
+        frame.sciter_handler(UIHostHandler {});
+        page = "connect.html";
     } else if args[0] == "--cm" {
         frame.register_behavior("connection-manager", move || {
             Box::new(cm::SciterConnectionManager::new())
@@ -183,6 +187,8 @@ pub fn start(args: &mut [String]) {
             inline::get_cm()
         } else if page == "install.html" {
             inline::get_install()
+        } else if page == "connect.html" {
+            inline::get_connect()
         } else {
             inline::get_remote()
         };

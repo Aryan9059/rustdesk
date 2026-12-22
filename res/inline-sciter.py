@@ -33,6 +33,10 @@ cm = open('src/ui/cm.html').read() \
     .replace('@import url(cm.css);', open('src/ui/cm.css').read()) \
     .replace('include "cm.tis";', open('src/ui/cm.tis').read())
 
+connect = open('src/ui/connect.html').read() \
+    .replace('@import url(connect.css);', open('src/ui/connect.css').read()) \
+    .replace('include "connect.tis";', open('src/ui/connect.tis').read())
+
 
 def compress(s):
     s = s.replace("\r\n", "\n")
@@ -49,6 +53,7 @@ with open('src/ui/inline.rs', 'wt') as fh:
     fh.write('const _CHATBOX: ' + compress(strip(chatbox)) + ';\n')
     fh.write('const _INSTALL: ' + compress(strip(install)) + ';\n')
     fh.write('const _CONNECTION_MANAGER: ' + compress(strip(cm)) + ';\n')
+    fh.write('const _CONNECT: ' + compress(strip(connect)) + ';\n')
     fh.write('''
 fn get(data: &[u8]) -> String {
     String::from_utf8_lossy(data).to_string()
@@ -78,5 +83,9 @@ pub fn get_chatbox() -> String {
 #[inline]
 pub fn get_cm() -> String {
     replace(&_CONNECTION_MANAGER[..])
+}
+#[inline]
+pub fn get_connect() -> String {
+    replace(&_CONNECT[..])
 }
 ''')
