@@ -48,7 +48,15 @@ class ConnectApp: Reactor.Component {
     event change $(#remote_id) {
         var el = this.$(#remote_id);
         var fid = formatId(el.value);
-        if (fid != el.value) el.value = fid;
+        var d = el.value.length - (el.old_value || "").length;
+        el.old_value = el.value;
+        var start = el.xcall(#selectionStart) || 0;
+        var end = el.xcall(#selectionEnd);
+        if (fid == el.value || d <= 0 || start != end) return;
+        el.value = fid;
+        var text_after_caret = el.old_value.substr(start);
+        var n = fid.length - formatId(text_after_caret).length;
+        el.xcall(#setSelection, n, n);
     }
 
     function newRemote(type) {
